@@ -8,7 +8,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
 #Startwert
-startwert = np.radians([100, 10, 10])     #np.radians wandelt Grad in Bogenmaß um 
+startwert = np.radians([70, 10, 10])     #np.radians wandelt Grad in Bogenmaß um 
 
 # Eingabe der Zielkoordinaten
 x_eingabe = input("Bitte gebe die gewünschte X-Koordinate ein: ")
@@ -85,22 +85,47 @@ pca = PCA9685(i2c)
 
 pca.frequency = 50 
 
-servo_shoulder = servo.Servo(pca.channels[0], min_pulse=500, max_pulse=2500, actuation_range=150)
-servo_elbow    = servo.Servo(pca.channels[1], min_pulse=500, max_pulse=2500, actuation_range=150)
-servo_wrist    = servo.Servo(pca.channels[2], min_pulse=500, max_pulse=2500, actuation_range=150)
+#Offset-Funktion
+#Funktion für servo_shoulder
+offset_shoulder = 1/6 * winkel[0] +15 
+#Funktion für servo_elbow
+offset_elbow = 4/15 * winkel[1] + 48
+
+offset = [30,72,30]
+
+servo_shoulder = servo.Servo(pca.channels[0], min_pulse=500, max_pulse=2500)
+servo_elbow    = servo.Servo(pca.channels[1], min_pulse=500, max_pulse=2500)
+servo_wrist    = servo.Servo(pca.channels[2], min_pulse=500, max_pulse=2500)
+
+#Kalibrierung 
+waagerecht = [0,90,90]
+servo_shoulder.angle = float(offset_shoulder + waagerecht[0])
+servo_elbow.angle    = float(offset_elbow + waagerecht[1])
+servo_wrist.angle    = float(offset[2] + waagerecht[2])
+time.sleep(5)
+
+senkrecht = [90,0,0]
+servo_shoulder.angle = float(offset_shoulder + senkrecht[0])
+servo_elbow.angle    = float(offset_elbow + senkrecht[1])
+servo_wrist.angle    = float(offset[2] + senkrecht[2])
+
+
+
+"""
 
 #Auf Ausgangsposition bringen
 start_grad = np.degrees(startwert)
-servo_shoulder.angle = float(start_grad[0])
-servo_elbow.angle    = float(start_grad[1])
-servo_wrist.angle    = float(start_grad[2])
+servo_shoulder.angle = float(offset + start_grad[0])
+servo_elbow.angle    = float(offset + start_grad[1])
+servo_wrist.angle    = float(offset + start_grad[2])
 
 time.sleep(5)
 
-servo_shoulder.angle = float(winkel[0])
-servo_elbow.angle    = float(winkel[1])
-servo_wrist.angle    = float(winkel[2])
+servo_shoulder.angle = float(offset + winkel[0])    
+servo_elbow.angle    = float(offset + winkel[1])
+servo_wrist.angle    = float(offset + winkel[2])
 time.sleep(1)
+"""
 
 # Gelenkpositionen aus den Winkeln berechnen (Vorwärtskinematik)
 phi1, phi2, phi3 = ergebnis
