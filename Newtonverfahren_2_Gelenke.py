@@ -90,42 +90,45 @@ pca.frequency = 50
 offset_shoulder = 1/6 * winkel[0] +15 
 #Funktion für servo_elbow
 offset_elbow = 4/15 * winkel[1] + 48
+#Funktion für servo_wrist
+offset_wrist = 23/90 * winkel[1] + 12
 
-offset = [30,72,30]
 
 servo_shoulder = servo.Servo(pca.channels[0], min_pulse=500, max_pulse=2500)
 servo_elbow    = servo.Servo(pca.channels[1], min_pulse=500, max_pulse=2500)
 servo_wrist    = servo.Servo(pca.channels[2], min_pulse=500, max_pulse=2500)
 
+"""
 #Kalibrierung 
-waagerecht = [0,90,90]
-servo_shoulder.angle = float(offset_shoulder + waagerecht[0])
-servo_elbow.angle    = float(offset_elbow + waagerecht[1])
-servo_wrist.angle    = float(offset[2] + waagerecht[2])
-time.sleep(5)
-
 senkrecht = [90,0,0]
+
+#Offset-Funktion
+#Funktion für servo_shoulder
+offset_shoulder = 1/6 * senkrecht[0] +15 
+#Funktion für servo_elbow
+offset_elbow = 4/15 * senkrecht[1] + 48
+#Funktion für servo_wrist
+offset_wrist = 23/90 * senkrecht[2] + 15
+
 servo_shoulder.angle = float(offset_shoulder + senkrecht[0])
 servo_elbow.angle    = float(offset_elbow + senkrecht[1])
-servo_wrist.angle    = float(offset[2] + senkrecht[2])
-
-
-
+servo_wrist.angle    = float(offset_wrist + senkrecht[2])
+print(servo_wrist.angle)
 """
 
 #Auf Ausgangsposition bringen
 start_grad = np.degrees(startwert)
-servo_shoulder.angle = float(offset + start_grad[0])
-servo_elbow.angle    = float(offset + start_grad[1])
-servo_wrist.angle    = float(offset + start_grad[2])
+servo_shoulder.angle = float(offset_shoulder + start_grad[0])
+servo_elbow.angle    = float(offset_elbow + start_grad[1])
+servo_wrist.angle    = float(offset_wrist + start_grad[2])
 
 time.sleep(5)
 
-servo_shoulder.angle = float(offset + winkel[0])    
-servo_elbow.angle    = float(offset + winkel[1])
-servo_wrist.angle    = float(offset + winkel[2])
+servo_shoulder.angle = float(offset_shoulder + winkel[0])    
+servo_elbow.angle    = float(offset_elbow + winkel[1])
+servo_wrist.angle    = float(offset_wrist + winkel[2])
 time.sleep(1)
-"""
+
 
 # Gelenkpositionen aus den Winkeln berechnen (Vorwärtskinematik)
 phi1, phi2, phi3 = ergebnis
