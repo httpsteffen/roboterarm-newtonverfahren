@@ -9,6 +9,7 @@ import matplotlib.pyplot as plt
 
 #Startwert
 startwert = np.radians([70, 10, 10])     #np.radians wandelt Grad in Bogenmaß um 
+start_grad = np.degrees(startwert)
 
 # Eingabe der Zielkoordinaten
 x_eingabe = input("Bitte gebe die gewünschte X-Koordinate ein: ")
@@ -24,8 +25,8 @@ except ValueError:
     raise SystemExit
 
 #Abstand zwischen den Achsen in cm 
-l_1 = 21.3  #Schulter bis Unterarm 
-l_2 = 16.3  #Unterarm bis Handgelenk 
+l_1 = 16.5  #Schulter bis Unterarm 
+l_2 = 16.5  #Unterarm bis Handgelenk 
 l_3 = 8.5   #Handgelenk bis Mitte Greifer 
 
 #Andere Parameter 
@@ -87,11 +88,18 @@ pca.frequency = 50
 
 #Offset-Funktion
 #Funktion für servo_shoulder
-offset_shoulder = 1/6 * winkel[0] +15 
+offset_shoulder = 2/15 * winkel[0] +10  # Steigung m =(y2-y1) / 90  // y2 ist Winkel Abweichung bei 90° und y1 bei 0 // +10 Winkel von y1
 #Funktion für servo_elbow
-offset_elbow = 4/15 * winkel[1] + 48
+offset_elbow = 17/90 * winkel[1] + 13
 #Funktion für servo_wrist
-offset_wrist = 23/90 * winkel[1] + 12
+offset_wrist = 1/6 * winkel[2] + 20
+
+#Offset-Funktion für Startwert 
+offset_shoulder_startwert = 2/15 * start_grad[0] +10  
+#Funktion für servo_elbow
+offset_elbow_startwert = 17/90 * start_grad[1] + 13
+#Funktion für servo_wrist
+offset_wrist_startwert = 1/6 * start_grad[2] + 20
 
 
 servo_shoulder = servo.Servo(pca.channels[0], min_pulse=500, max_pulse=2500)
@@ -117,12 +125,11 @@ print(servo_wrist.angle)
 """
 
 #Auf Ausgangsposition bringen
-start_grad = np.degrees(startwert)
-servo_shoulder.angle = float(offset_shoulder + start_grad[0])
-servo_elbow.angle    = float(offset_elbow + start_grad[1])
-servo_wrist.angle    = float(offset_wrist + start_grad[2])
+servo_shoulder.angle = float(offset_shoulder_startwert + start_grad[0])
+servo_elbow.angle    = float(offset_elbow_startwert + start_grad[1])
+servo_wrist.angle    = float(offset_wrist_startwert + start_grad[2])
 
-time.sleep(5)
+time.sleep(10)
 
 servo_shoulder.angle = float(offset_shoulder + winkel[0])    
 servo_elbow.angle    = float(offset_elbow + winkel[1])
